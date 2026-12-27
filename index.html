@@ -196,6 +196,10 @@ a{color:inherit}.home a{margin-top:1rem}
 /* ===== gestion des photos ===== */
 .photos{margin:auto;width:min(900px,94vw);max-height:90vh;overflow:auto;border:0;border-radius:18px;background:var(--petrole);color:var(--creme);padding:1.4rem;font-size:17px}.photos::backdrop{background:#000a}.photos header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}.photos section{margin-top:1.4rem;display:grid;gap:.6rem;justify-items:start}.photos .btn{cursor:pointer}.vign{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.8rem;width:100%}.vign figure{display:grid;gap:.4rem}.vign img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}.vign input{font-size:.95rem;padding:.4rem}.alerte{background:var(--tomate);padding:.6rem;border-radius:8px;margin-top:.6rem}
 .tampon{font-size:3.8em;top:80%}.scene:has(.tampon) .jauge{margin-top:.8em}
+div.photos{width:auto;max-height:none;margin:0;overflow:visible;background:var(--nuit)}.photos h3{font-size:1.2rem;margin:0;color:var(--ampoule)}.envoi{display:flex;gap:.6rem;flex-wrap:wrap}.envoi input{width:7em!important;text-transform:uppercase;text-align:center;letter-spacing:.12em}.etat{font-weight:700;color:var(--or);min-height:1.4em}.photos p{max-width:60ch}
+/* graphique des deux camps */
+.camps{display:grid;grid-template-columns:21em auto 21em;gap:1.6em;align-items:start}.camps img{max-height:15em;max-width:24em}.camps .face img{max-height:none;border:.2em solid var(--vert);box-shadow:none;border-radius:50%}.camps .contre .face img{border-color:var(--tomate)}.camps .emo{font-size:7.5em}
+.camp h2{font-size:1.9em;background:var(--vert);border-radius:.3em;padding:.25em .4em .1em;margin-bottom:.5em}.camp.contre h2{background:var(--tomate)}.camp h2 .ja{display:inline;font-size:.6em;margin-left:.5em}.camp>div{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em .4em}.camp span{animation:pop .4s calc(1.3s + var(--i)*.12s) cubic-bezier(.2,1.6,.4,1) backwards}.camp span:lang(ja){animation:none}.camp .mini-f{--d:3.4em;width:5em}.camp em{opacity:.8}
 </style></head><body><div id="app"></div>
 <script>
 /* ===== LES QUESTIONS — modifie, ajoute ou supprime des lignes ici =====
@@ -537,7 +541,7 @@ const DJ = {
 "Historique interdit":"閲覧禁止の履歴","Briseur de cœurs à louer":"別れさせ屋","Haleine de légende":"伝説の口臭","Bisou à 10 000 €":"1万ユーロのキス","Parfum de festival":"フェスの香り","Cupidon par SMS":"メッセージのキューピッド","Pire mariage de Vegas":"ベガス最悪の結婚","Danger pour maman":"母には会わせられない","Nounou en or":"最高のベビーシッター","Interdit de crèche":"保育園出入り禁止","Coloc de rêve":"理想のルームメイト","Coloc de l'enfer":"地獄のルームメイト","Chef empoisonneur":"毒シェフ","Complice idéal":"理想の共犯者","Survivant de l'extrême":"究極のサバイバー","Terreur des buffets":"食べ放題の恐怖","Fouineur en chef":"のぞき見隊長","Numéro d'urgence":"緊急連絡先","À cacher à maman":"親には内緒","Appât à zombies":"ゾンビのエサ","Coiffeur de confiance":"信頼の美容師","Vie de rêve":"憧れの人生","Agent matrimonial":"恋の仲人","Cerveau du casse":"強盗団の頭脳","Discours catastrophe":"スピーチ事故","Cauchemar d'ascenseur":"エレベーターの悪夢",
 "Trop sage pour être honnête":"いい子すぎて怪しい","Profil bas toute la soirée":"一晩中ひっそり","Zéro dossier, très louche":"黒歴史ゼロ、怪しい","Mystère de la soirée":"今夜のミステリー","Passe entre les gouttes":"うまく逃げ切った人","Discrétion suspecte":"静かすぎて怪しい","Casier vierge":"前科なし","Fantôme du plateau":"スタジオの幽霊",
 // rubriques et grand écran
-"Smash ou pass ?":"アリ？ナシ？","SMASH":"アリ","PASS":"ナシ","Smash ou pass ? Votez, c'est anonyme.":"アリ？ナシ？投票してね。匿名です。","Regarde la photo sur le grand écran. C'est anonyme.":"大きい画面の写真を見てね。匿名です。",
+"Smash ou pass ?":"アリ？ナシ？","SMASH":"アリ","PASS":"ナシ","Smash ou pass ? Votez, on verra qui a choisi quoi.":"アリ？ナシ？投票してね。誰がどっちを選んだか表示されます。","Regarde la photo sur le grand écran. Ton selfie sera affiché dans ton camp.":"大きい画面の写真を見てね。選んだ側にあなたの自撮りが表示されます。",
 "Qui est le plus…":"一番〇〇なのは誰？","À toi de choisir":"あなたが選ぶなら？","Le curseur":"どっち寄り？","Question foudre":"電撃クイズ","Réponse libre":"自由回答",
 "Scanne, prends ton selfie, entre sur le plateau":"スキャンして自撮りして、スタジオへ！","et tape le code":"でコードを入力","Moyenne du groupe":"みんなの平均","doit deviner":"当てる人","connaît la réponse":"答えを知っている人","a deviné":"の予想","avait écrit":"の答え","Trouvé !":"正解！","Raté !":"はずれ！","Le palmarès":"結果発表","C'est la fin !":"おしまい！",
 "Votez sur vos téléphones. C'est anonyme.":"スマホで投票してください。匿名です。","Choisissez deux personnes. C'est anonyme.":"二人選んでください。匿名です。","Lucidité totale.":"自分のことがよく分かっている。","Il y a un petit débat.":"ちょっと議論の余地あり。","On ne parle pas de la même personne.":"同じ人の話？",
@@ -2893,6 +2897,7 @@ class Net{
   }
   retry(){clearTimeout(this.rt);this.rt=setTimeout(()=>{if(!this.ok)this.reopen()},4000)}
   async reopen(){if(TEST)return;const old=this.ch;this.ch=null;this.ok=false;try{await this.sb.removeChannel(old)}catch(e){}this.open()}
+  fermer(){this.ok=false;this.retry=()=>{};if(this.bc)this.bc.close();else if(this.ch){const c=this.ch;this.ch=null;this.sb.removeChannel(c)}}
   raw(m){TEST?this.bc.postMessage(m):this.ch.send({type:"broadcast",event:"m",payload:m})}
   send(m,only){if(only)this.q=this.q.filter(x=>x.t!==m.t);this.q.push(m)}
 }
@@ -2960,15 +2965,30 @@ const Photos={liste:[],
   async jeter(id){await this.op("readwrite",s=>s.delete(id));this.liste=this.liste.filter(x=>x.id!==id)},
   pile(k){return this.liste.filter(p=>p.pile===k)},get(id){return this.liste.find(p=>p.id===id)}};
 const lirePhoto=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1100/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u});
-async function gererPhotos(){
-  await Photos.charger();const d=document.createElement("dialog");d.className="photos";document.body.append(d);
-  const bloc=(k,t,s)=>`<section><h2>${t}</h2><p>${s}</p><label class="btn">Ajouter des photos<input type="file" accept="image/*" multiple data-pile="${k}" hidden></label><div class="vign">${Photos.pile(k).map(p=>`<figure><img src="${p.img}" alt="">${k==="smash"?`<input value="${esc(p.nom)}" data-nom="${p.id}" maxlength="40" placeholder="Nom affiché" aria-label="Nom affiché">`:""}<button class="mini" data-x="${p.id}">Retirer</button></figure>`).join("")}</div></section>`;
-  const dessine=msg=>{d.innerHTML=`<header><h1>Tes photos</h1><button class="btn" id="fin">Fermer</button></header><p>Elles restent dans ce navigateur, sur ce PC. Elles ne sont ni publiées, ni envoyées aux téléphones. Demande leur accord aux personnes que tu mets.</p>${msg?`<p class="alerte">${esc(msg)}</p>`:""}${bloc("smash","Smash ou Pass","Les photos passent avant les cartes de base du jeu.")}${bloc("cable","Pétage de câble","Le présentateur coupe tout et en montre une au hasard. Sans photo, il prend un selfie de la soirée.")}`;
-    $("#fin",d).onclick=()=>d.close();
+/* Panneau d'ajout, affiché dans les Coulisses ou dans une fenêtre sur le plateau */
+async function panneauPhotos(d,envoi){
+  await Photos.charger();
+  const bloc=(k,t,s)=>`<section><h3>${t} (${Photos.pile(k).length})</h3><p>${s}</p><label class="btn">Ajouter des photos<input type="file" accept="image/*" multiple data-pile="${k}" hidden></label><div class="vign">${Photos.pile(k).map(p=>`<figure><img src="${p.img}" alt="">${k==="smash"?`<input value="${esc(p.nom)}" data-nom="${p.id}" maxlength="40" placeholder="Nom affiché" aria-label="Nom affiché">`:""}<button class="mini" data-x="${p.id}">Retirer</button></figure>`).join("")}</div></section>`;
+  const dessine=msg=>{d.innerHTML=`<p>Tes photos restent dans ce navigateur, sur cet appareil. Elles ne sont jamais publiées sur le site. Demande leur accord aux personnes que tu mets.</p>${msg?`<p class="alerte">${esc(msg)}</p>`:""}${bloc("smash","Smash ou Pass","Le nom sous la photo s'affiche en grand pendant le vote.")}${bloc("cable","Pétage de câble","Le présentateur coupe tout et en montre une au hasard.")}${envoi&&Photos.liste.length?`<section><h3>Envoyer au PC de la soirée</h3><p>Ouvre le plateau sur le PC, tape ici son code, puis accepte sur le PC.</p><form class="envoi"><input maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" aria-label="Code du plateau"><button class="btn">Envoyer ${Photos.liste.length} photo${Photos.liste.length>1?"s":""}</button></form><p class="etat" role="status"></p></section>`:""}`;
     $$("[data-pile]",d).forEach(i=>i.onchange=async()=>{let rate=0;for(const f of i.files){try{await Photos.garder({id:rid(),pile:i.dataset.pile,img:await lirePhoto(f),nom:f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,40)})}catch(e){rate++}}dessine(rate?rate+" photo(s) illisible(s). Enregistre-les en JPG ou PNG puis réessaie.":"")});
     $$("[data-nom]",d).forEach(i=>i.onchange=()=>Photos.garder({...Photos.get(i.dataset.nom),nom:i.value.trim()}));
-    $$("[data-x]",d).forEach(b=>b.onclick=async()=>{await Photos.jeter(b.dataset.x);dessine()})};
-  dessine();d.onclose=()=>d.remove();d.showModal()}
+    $$("[data-x]",d).forEach(b=>b.onclick=async()=>{await Photos.jeter(b.dataset.x);dessine()});
+    if($(".envoi",d))$(".envoi",d).onsubmit=e=>{e.preventDefault();const c=$(".envoi input",d).value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))envoyerPhotos(c,$(".etat",d),$(".envoi button",d));else $(".etat",d).textContent="Le code fait 4 lettres."}};
+  dessine()}
+async function gererPhotos(){const d=document.createElement("dialog");d.className="photos";d.innerHTML=`<header><h1>Tes photos</h1><button class="btn">Fermer</button></header><div></div>`;document.body.append(d);await panneauPhotos($("div",d));$("header .btn",d).onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()}
+/* Téléphone -> PC : une photo à la fois, avec accusé de réception. Rien n'est stocké en route. */
+const alleger=src=>new Promise(ok=>{const i=new Image();i.onload=()=>{let m=900,q=.75,u;do{const k=Math.min(1,m/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);u=c.toDataURL("image/jpeg",q);m*=.85;q=Math.max(.5,q-.05)}while(u.length>170000);ok(u)};i.src=src});
+async function envoyerPhotos(code,etat,bouton){
+  bouton.disabled=true;etat.textContent="Connexion au plateau…";const lot=rid(),recus=new Set();let refus=false,vu=false;
+  const net=new Net(code,m=>{if(m?.t==="state")vu=true;if(m?.t==="recu"&&m.lot===lot)recus.add(m.pid);if(m?.t==="refus"&&m.lot===lot)refus=true},()=>{});
+  const att=(f,s)=>new Promise(r=>{const t=Date.now(),k=setInterval(()=>{if(f()||Date.now()-t>s*1000){clearInterval(k);r(!!f())}},150)});
+  const fin=t=>{etat.textContent=t;bouton.disabled=false;net.fermer()};
+  if(!await att(()=>vu,12))return fin("Aucun plateau trouvé avec ce code. Vérifie qu'il est ouvert sur le PC.");
+  const l=[...Photos.liste];let n=0;
+  for(const p of l){const img=await alleger(p.img);let ok=false;
+    for(let e=0;e<4&&!ok&&!refus;e++){etat.textContent=n?`Photo ${n+1} sur ${l.length}…`:"Accepte sur le PC…";net.send({t:"perso",id:"envoi-"+lot,lot,pid:p.id,pile:p.pile,nom:p.nom,img,nb:l.length});ok=await att(()=>recus.has(p.id)||refus,n?7:25)&&!refus}
+    if(refus)return fin("Envoi refusé sur le PC.");if(!ok)return fin(`Connexion coupée : ${n} photo(s) sur ${l.length} envoyée(s). Réessaie, il n'y aura pas de doublon.`);n++}
+  fin(`C'est bon, ${n} photo${n>1?"s sont":" est"} sur le PC !`)}
 /* Le présentateur pète un câble : coupe le jeu, montre une photo, puis reprend comme si de rien n'était */
 function cable(img,fini){
   const cris=["STOP ! STOP STOP STOP !","COUPEZ TOUT ! COUPEZ !","JE N'EN PEUX PLUS !","SILENCE ! J'AI UN TRUC À MONTRER !"],apres=["Je voulais juste vous montrer ça.","Regardez-moi cette MERVEILLE.","Je n'ai AUCUNE explication.","J'y pense tous les soirs avant de dormir.","Voilà. C'est tout. C'est sublime."],reprise=["Bref. On en était où ?","Pardon. Je suis calme.","Ça va mieux. Reprenons."];
@@ -3014,12 +3034,21 @@ function hote(){
         p={id:m.id,name,photo:m.photo};G.players.push(p);Son.bip();sendPhoto(p.id);if(G.phase==="lobby"){dire("arrivee",{N:name});lobby()}else toast(name+" entre en jeu")}
       push();
     }
+    if(m.t==="perso")recevoirPerso(m);
     if(m.t==="hello")push();
     if(m.t==="need"&&Array.isArray(m.ids))m.ids.slice(0,24).forEach(sendPhoto);
     if(m.t==="ans"&&pl(m.id)&&m.n===G.n&&m.run===G.run)recevoir(m);
   }
   function sendPhoto(id){const p=pl(id);if(!p||Date.now()-(sentPhoto[id]||0)<1500)return;sentPhoto[id]=Date.now();net.send({t:"photo",id,img:p.photo})}
 
+  /* Photos envoyées depuis un téléphone : seulement en salle d'attente, et si le PC accepte */
+  const lots={};
+  async function recevoirPerso(m){
+    if(typeof m.lot!=="string"||typeof m.pid!=="string"||!/^[0-9a-f]{16}$/.test(m.lot+"")||!/^[0-9a-f]{16}$/.test(m.pid)||!["smash","cable"].includes(m.pile)||typeof m.img!=="string"||m.img.length>200000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.img))return;
+    if(!(m.lot in lots)){if(G.phase!=="lobby")return net.send({t:"refus",lot:m.lot});lots[m.lot]=confirm(`Un téléphone veut ajouter ${+m.nb||1} photo(s) au jeu. Accepter ?`)}
+    if(!lots[m.lot])return net.send({t:"refus",lot:m.lot});
+    if(Photos.liste.length<200)await Photos.garder({id:m.pid,pile:m.pile,img:m.img,nom:String(m.nom||"").slice(0,40)});
+    net.send({t:"recu",lot:m.lot,pid:m.pid});if(G.phase==="lobby"&&$("#photos"))$("#photos").textContent=`Photos (${Photos.liste.length})`}
   function recevoir(m){
     const q=G.q,v=m.v;
     if(G.phase==="q"&&m.phase==="q"&&!(m.id in G.ans)&&attendus().includes(m.id)){
@@ -3138,7 +3167,7 @@ function hote(){
     const qr=qrcode(0,"M");qr.addData(url());qr.make();const n=G.players.length;
     cadre(`<div class="lobby"><section class="panneau inscr"><h1>Scanne, prends ton selfie, entre sur le plateau</h1><div class="qr">${qr.createSvgTag({cellSize:4,margin:2,scalable:true})}</div><p>Pas de scan ? Va sur <b>${esc(location.host+location.pathname.replace(/index\.html$/,""))}</b><br>et tape le code</p><strong class="code">${G.code}</strong></section>
     <section class="gradins"><h2>${n?n+(n>1?" joueurs":" joueur"):"Le plateau est vide"}</h2><div class="faces n${n>12?"3":n>6?"2":"1"}">${G.players.map(p=>`<button class="kick" data-id="${esc(p.id)}" title="Retirer ${esc(p.name)}">${face(p.id)}</button>`).join("")||`<p class="vide">Les selfies apparaîtront ici.</p>`}</div></section></div>`,
-    `<span class="note">${n<3?"Il faut au moins 3 joueurs":"Un selfie raté ? Clique dessus pour le refaire"}</span><button class="btn" id="go" ${n<3?"disabled":""}>Lancer la partie</button><button class="mini" id="photos">Photos</button>`);$("#photos").onclick=()=>gererPhotos();
+    `<span class="note">${n<3?"Il faut au moins 3 joueurs":"Un selfie raté ? Clique dessus pour le refaire"}</span><button class="btn" id="go" ${n<3?"disabled":""}>Lancer la partie</button><button class="mini" id="photos">Photos${Photos.liste.length?` (${Photos.liste.length})`:""}</button>`);$("#photos").onclick=()=>gererPhotos();
     $$(".kick").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(confirm("Retirer "+nm(id)+" ? La personne pourra reprendre un selfie.")){G.players=G.players.filter(p=>p.id!==id);net.send({t:"kick",id});if(!G.players.length)dire("vide");push();lobby()}})}
   function compteur(){const e=$("#cpt");if(e){const a=attendus();e.innerHTML=a.map(id=>`<span class="pion ${id in G.ans?"ok":""}">${face(id,"xs")}</span>`).join("")}}
   function question(){
@@ -3146,7 +3175,7 @@ function hote(){
     if(q.type==="curseur")x=`<div class="visé">${face(q.X,"xl")}<div class="ends"><span>${esc(q.a)}</span><i></i><span>${esc(q.b)}</span></div></div>`;
     if(q.type==="texte")x=`<div class="visé">${face(q.X,"xl")}<p class="consigne">Écrivez votre réponse. ${esc(nm(q.X))} choisira sa préférée.</p></div>`;
     if(q.type==="foudre")x=`<div class="duel">${face(q.Y,"xl")}<p class="consigne"><b>${esc(nm(q.Y))}</b> doit deviner ce que <b>${esc(nm(q.X))}</b> est en train d'écrire. Les autres parient.<span class="ja" lang="ja">${esc(nm(q.X))}さんが書いている答えを${esc(nm(q.Y))}さんが当てます。他の人は予想してね。</span></p>${face(q.X,"xl")}</div>`;
-    if(q.type==="smash")x=`<div class="smash">${carteSmash()}</div><p class="consigne">Smash ou pass ? Votez, c'est anonyme.</p>`;
+    if(q.type==="smash")x=`<div class="smash">${carteSmash()}</div><p class="consigne">Smash ou pass ? Votez, on verra qui a choisi quoi.</p>`;
     if(q.type==="qui"||q.type==="choix")x=`<p class="consigne">${q.n>1?"Choisissez deux personnes":"Votez sur vos téléphones"}. C'est anonyme.</p>`;
     cadre(`${panneau()}${x}<div class="bas"><div id="cpt"></div>${montre}</div>`,regie("Voir le résultat"));compteur()}
   const carteSmash=()=>{const p=G.q.photo&&Photos.get(G.q.photo);return p?`<img src="${p.img}" alt="">`:`<span class="emo">${G.q.e||"❓"}</span>`};
@@ -3172,7 +3201,7 @@ function hote(){
       const {pos,nb}=ranger(tous.map(e=>e[1]));
       h=`<div class="regle"><span class="bout">${esc(q.a)}</span><div class="rail" style="--nb:${nb}">${tous.map(([id,v],i)=>`<i style="left:${v}%;--i:${i}"></i><div class="posé" style="left:${pos[i].x}%;--r:${pos[i].r};--i:${i}">${face(id,"mini-f")}</div>`).join("")}${moy!=null?`<div class="groupe" style="left:${moy}%"><b>Moyenne du groupe</b></div>`:""}${soi!=null?`<div class="soi" style="left:${soi}%">${face(q.X,"md",false)}<b>${esc(nm(q.X))} se voit ici</b></div>`:""}</div><span class="bout">${esc(q.b)}</span></div>
       ${moy==null||soi==null?`<p class="consigne grand">${moy==null?"Personne n'a osé répondre.":esc(nm(q.X))+" n'a pas osé répondre."}</p>`:""}`}
-    if(q.type==="smash"){const n=q.oui+q.non,o=q.oui>q.non;h=n?`<div class="smash"><div class="tampon-zone">${carteSmash()}${q.oui===q.non?"":`<b class="tampon ${o?"bon":""}">${o?"SMASH":"PASS"}</b>`}</div></div><div class="jauge"><i style="flex:${q.oui}">${q.oui?`SMASH ${q.oui}`:""}</i><i style="flex:${q.non}">${q.non?`PASS ${q.non}`:""}</i></div>`:`<p class="consigne grand">Personne n'a osé répondre.</p>`}
+    if(q.type==="smash"){const n=q.oui+q.non,o=q.oui>q.non;const camp=(b,t)=>{const l=G.players.filter(p=>G.ans[p.id]===b);return `<div class="camp ${b?"":"contre"}"><h2>${t}</h2><div>${l.map((p,i)=>`<span style="--i:${i}">${face(p.id,"mini-f")}</span>`).join("")||`<em>Personne</em>`}</div></div>`};h=n?`<div class="smash camps">${camp(true,"SMASH")}<div class="tampon-zone">${carteSmash()}${q.oui===q.non?"":`<b class="tampon ${o?"bon":""}">${o?"SMASH":"PASS"}</b>`}</div>${camp(false,"PASS")}</div><div class="jauge"><i style="flex:${q.oui}">${q.oui?`${q.oui} (${Math.round(q.oui/n*100)} %)`:""}</i><i style="flex:${q.non}">${q.non?`${q.non} (${Math.round(q.non/n*100)} %)`:""}</i></div>`:`<p class="consigne grand">Personne n'a osé répondre.</p>`}
     if(q.type==="texte")h=q.order.length?cartes()+`<p class="consigne grand">${q.best!=null?"Le choix de "+esc(nm(q.X))+". L'auteur peut se dénoncer.":"Pas de réponse préférée. Débattez."}</p>`:`<p class="consigne grand">Aucune réponse. Pauvre ${esc(nm(q.X))}.</p>`;
     if(q.type==="foudre"){const paris=Object.entries(G.ans).filter(([id])=>id!==q.X&&id!==q.Y),oui=paris.filter(e=>e[1]).length;
       h=duelHtml()+`<div class="verdict ${q.juste===true?"bon":"faux"}">${q.juste===true?"Trouvé !":q.juste===false?"Raté !":"Sans verdict"}</div>${paris.length?`<p class="consigne">${oui===0?"Personne ne croyait":oui+" sur "+paris.length+(oui>1?" croyaient":" croyait")} en ${esc(nm(q.Y))}.</p>`:""}`}
@@ -3180,7 +3209,7 @@ function hote(){
   function palmares(){cadre(`<div class="palmares"><h1>Le palmarès</h1><div class="prix p${G.players.length>8?"3":"2"}">${G.players.map((p,i)=>`<div style="--i:${i}">${face(p.id,"lg")}<p>${esc(G.titles[p.id]||"")}</p></div>`).join("")}</div></div>`,`<span class="note">Les questions déjà posées ne ressortiront pas à la prochaine partie.</span><button class="btn" id="go">Rejouer</button>`)}
   function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3000)}
   /* reprise après un rechargement de la page */
-  Photos.charger().then(()=>{if(G.phase==="q"||G.phase==="res"){const z=$(".smash");if(z&&G.q.photo)G.phase==="res"?montrer():question()}});
+  Photos.charger().then(()=>{if(G.phase==="lobby"&&$("#photos")&&Photos.liste.length)$("#photos").textContent=`Photos (${Photos.liste.length})`;if(G.phase==="q"||G.phase==="res"){const z=$(".smash");if(z&&G.q.photo)G.phase==="res"?montrer():question()}});
   if(G.phase==="intro")intro();else if(G.phase==="vs"||G.phase==="annonce"||G.phase==="q")poser();else if(G.phase==="final")final();else if(G.phase==="pick"){dire("pick");textes();chrono(20,resultat)}else if(G.phase==="judge"){dire("juge");duel();chrono(20,resultat)}
   else if(G.phase==="res"){G.sursis=G.part=false;commenter();montrer();prets()}else if(G.phase==="end"){dire("fin");palmares()}else{dire("vide");lobby()}
   awake();addEventListener("beforeunload",e=>{if(G.players.length&&!TEST)e.preventDefault()});
@@ -3218,10 +3247,11 @@ function coulisses(){
   const NOM={vide:"Salle d'attente vide",arrivee:"Un joueur arrive",intro:"Lancement",qui:"Qui est le plus",choix:"À toi de choisir",curseur:"Curseur",texte:"Réponse libre",foudre:"Question foudre",vite:"Plus que 10 secondes",pick:"Choix de la réponse préférée",juge:"Verdict du duel",gagne:"Résultat",unanime:"Vote unanime",egalite:"Égalité",lucide:"Curseur : la personne se connaît bien",ecart:"Curseur : gros écart",texteFin:"Réponse préférée choisie",bon:"Duel gagné",rate:"Duel raté",absent:"Réponse manquante",rien:"Personne n'a répondu",fin:"Palmarès",smash:"Smash ou pass",smashOui:"Smash gagne",smashNon:"Pass gagne"};
   const total=Object.values(QUESTIONS).flat().length;
   app.innerHTML=`<main><h1>Les coulisses</h1><p>Rien ici ne lance une partie. Dans les exemples, Max et Léa remplacent les vrais prénoms.</p>
-  <nav><a href="#p">Présentateur</a><a href="#v">Danses</a><a href="#d">Duel</a><a href="#q">Questions</a><a href="#r">Répliques</a></nav>
+  <nav><a href="#ph">Mes photos</a><a href="#p">Présentateur</a><a href="#v">Danses</a><a href="#d">Duel</a><a href="#q">Questions</a><a href="#r">Répliques</a></nav>
+  <section id="ph"><h2>Mes photos</h2><div id="mesphotos" class="photos"></div></section>
   <section id="p"><h2>Le présentateur</h2><div class="clips">${["salut","parle","suspense","defi"].map(k=>`<figure class="pose">${animateur(k)}<figcaption>${k}</figcaption></figure>`).join("")}</div><button class="btn" id="show">Voir le plateau en grand</button></section>
   <section id="v"><h2>Ses ${Object.keys(DANSES).length} danses</h2><div class="clips">${Object.entries(DANSES).map(([k,n])=>`<figure class="pose">${animateur("fete",k)}<figcaption>${esc(n)}</figcaption></figure>`).join("")}</div></section>
-  <section id="d"><h2>Duel, câble et photos</h2><button class="btn" id="duel">Lancer le duel</button> <button class="btn" id="cab">Péter un câble</button> <button class="btn" id="mesphotos">Mes photos</button></section>
+  <section id="d"><h2>Duel et pétage de câble</h2><button class="btn" id="duel">Lancer le duel</button> <button class="btn" id="cab">Péter un câble</button></section>
   <section id="q"><h2>${total} questions</h2><p>Touche une question pour la marquer à retirer, puis copie la liste et envoie-la à Claude.</p>${Object.entries(QUESTIONS).map(([t,l])=>`<h3>${LABEL[t]} (${l.length})</h3><ul>${l.map(q=>`<li><button data-q="${esc(q.q+(q.a?" "+q.a+" / "+q.b:""))}" aria-pressed="false"><span>${q.e?q.e+" ":""}${esc(phrase(q.q,ex))}${q.a?` <b>${esc(q.a)} ↔ ${esc(q.b)}</b>`:""}</span>${QJ[q.q]?`<em lang="ja">${esc(QJ[q.q].replace(/\{X\}/g,"Max"))}${q.a?`（${esc(DJ[q.a]||"?")} ↔ ${esc(DJ[q.b]||"?")}）`:""}</em>`:`<em>Pas encore traduite</em>`}${q.t?`<small>Titre : ${esc(q.t)}</small>`:""}${q.f?`<small>Choisie par toi</small>`:""}</button></li>`).join("")}</ul>`).join("")}</section>
   <section id="r"><h2>Répliques du présentateur</h2>${Object.entries(REPLIQUES).map(([k,[,l]])=>`<h3>${esc(NOM[k]||k)}</h3>${l.map(x=>`<p class="rq">${esc(x.replace(/\{(\w)\}/g,(m,n)=>({X:"Max",Y:"Léa",G:"Max",N:"Max"})[n]))}</p>`).join("")}`).join("")}</section></main>
   <div class="copier" hidden><span></span><button class="btn">Copier la liste</button></div>`;
@@ -3230,7 +3260,7 @@ function coulisses(){
   $("button",bar).onclick=async e=>{const t="Questions à retirer du jeu :\n"+[...ret].map(q=>"- "+q).join("\n");try{await navigator.clipboard.writeText(t);e.target.textContent="Copié !"}catch(_){prompt("Copie ce texte :",t)}};
   $$("nav a").forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:"smooth"})});
   $("#show").onclick=()=>{Son.init();const d=document.createElement("div");d.className="apercu";d.innerHTML=scene("salut","Le Grand Jeu<br>du Nouvel An",REPLIQUES.intro[1][0],true);document.body.append(d);Son.applaudir(4);const t=setTimeout(()=>d.remove(),7000);d.onclick=()=>{clearTimeout(t);d.remove()}};
-  $("#mesphotos").onclick=()=>gererPhotos();$("#cab").onclick=async()=>{Son.init();await Photos.charger();const l=Photos.pile("cable");cable(l.length?l[Math.random()*l.length|0].img:"presentateur/tetes/sourire.webp")};
+  panneauPhotos($("#mesphotos"),true);$("#cab").onclick=async()=>{Son.init();await Photos.charger();const l=Photos.pile("cable");cable(l.length?l[Math.random()*l.length|0].img:"presentateur/tetes/sourire.webp")};
   $("#duel").onclick=()=>{Son.init();const d=document.createElement("div");d.className="apercu";d.innerHTML=vsHtml("presentateur/tetes/moue.webp","Léa","presentateur/tetes/sourire.webp","Max");document.body.append(d);sonDuel();const t=setTimeout(()=>d.remove(),5200);d.onclick=()=>{clearTimeout(t);d.remove()}};
 }
 
@@ -3314,7 +3344,7 @@ function joueur(code){
       page(`${tete}<p class="info">${q.n>1?"Choisis deux personnes. C'est anonyme.":"Tu peux te choisir. C'est anonyme."}</p><div class="grille">${l.map(p=>`<button data-id="${esc(p[0])}" aria-pressed="false">${img(p[0])}<span>${esc(p[1])}</span></button>`).join("")}</div><div class="colle"><button class="buzz" id="v" disabled>Valider</button></div>`);
       $$(".grille button").forEach(b=>b.onclick=()=>{const i=b.dataset.id;sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i].slice(-q.n);$$(".grille button").forEach(x=>x.setAttribute("aria-pressed",sel.includes(x.dataset.id)));$("#v").disabled=sel.length!==q.n});
       $("#v").onclick=()=>envoyer(sel);return}
-    if(q.type==="smash"){page(`${tete}<p class="info">Regarde la photo sur le grand écran. C'est anonyme.</p><div class="deux"><button class="oui">SMASH</button><button class="non">PASS</button></div>`);$(".oui").onclick=()=>envoyer(true);$(".non").onclick=()=>envoyer(false);return}
+    if(q.type==="smash"){page(`${tete}<p class="info">Regarde la photo sur le grand écran. Ton selfie sera affiché dans ton camp.</p><div class="deux"><button class="oui">SMASH</button><button class="non">PASS</button></div>`);$(".oui").onclick=()=>envoyer(true);$(".non").onclick=()=>envoyer(false);return}
     if(q.type==="curseur"){
       const m=moi.id===q.X;
       page(`${tete}<div class="tete">${img(q.X)}</div><p class="info">${m?"C'est toi ! Place-toi honnêtement.":"Place le curseur. Ton selfie s'affichera à cet endroit."}</p><div class="curs"><input type="range" min="0" max="100" value="50" id="r" aria-label="${esc(q.a+" ou "+q.b)}"><div><span>${esc(q.a)}</span><span>${esc(q.b)}</span></div></div><button class="buzz" id="v">Valider</button>`);

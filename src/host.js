@@ -32,12 +32,21 @@ function hote(){
         p={id:m.id,name,photo:m.photo};G.players.push(p);Son.bip();sendPhoto(p.id);if(G.phase==="lobby"){dire("arrivee",{N:name});lobby()}else toast(name+" entre en jeu")}
       push();
     }
+    if(m.t==="perso")recevoirPerso(m);
     if(m.t==="hello")push();
     if(m.t==="need"&&Array.isArray(m.ids))m.ids.slice(0,24).forEach(sendPhoto);
     if(m.t==="ans"&&pl(m.id)&&m.n===G.n&&m.run===G.run)recevoir(m);
   }
   function sendPhoto(id){const p=pl(id);if(!p||Date.now()-(sentPhoto[id]||0)<1500)return;sentPhoto[id]=Date.now();net.send({t:"photo",id,img:p.photo})}
 
+  /* Photos envoyées depuis un téléphone : seulement en salle d'attente, et si le PC accepte */
+  const lots={};
+  async function recevoirPerso(m){
+    if(typeof m.lot!=="string"||typeof m.pid!=="string"||!/^[0-9a-f]{16}$/.test(m.lot+"")||!/^[0-9a-f]{16}$/.test(m.pid)||!["smash","cable"].includes(m.pile)||typeof m.img!=="string"||m.img.length>200000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.img))return;
+    if(!(m.lot in lots)){if(G.phase!=="lobby")return net.send({t:"refus",lot:m.lot});lots[m.lot]=confirm(`Un téléphone veut ajouter ${+m.nb||1} photo(s) au jeu. Accepter ?`)}
+    if(!lots[m.lot])return net.send({t:"refus",lot:m.lot});
+    if(Photos.liste.length<200)await Photos.garder({id:m.pid,pile:m.pile,img:m.img,nom:String(m.nom||"").slice(0,40)});
+    net.send({t:"recu",lot:m.lot,pid:m.pid});if(G.phase==="lobby"&&$("#photos"))$("#photos").textContent=`Photos (${Photos.liste.length})`}
   function recevoir(m){
     const q=G.q,v=m.v;
     if(G.phase==="q"&&m.phase==="q"&&!(m.id in G.ans)&&attendus().includes(m.id)){
@@ -156,7 +165,7 @@ function hote(){
     const qr=qrcode(0,"M");qr.addData(url());qr.make();const n=G.players.length;
     cadre(`<div class="lobby"><section class="panneau inscr"><h1>Scanne, prends ton selfie, entre sur le plateau</h1><div class="qr">${qr.createSvgTag({cellSize:4,margin:2,scalable:true})}</div><p>Pas de scan ? Va sur <b>${esc(location.host+location.pathname.replace(/index\.html$/,""))}</b><br>et tape le code</p><strong class="code">${G.code}</strong></section>
     <section class="gradins"><h2>${n?n+(n>1?" joueurs":" joueur"):"Le plateau est vide"}</h2><div class="faces n${n>12?"3":n>6?"2":"1"}">${G.players.map(p=>`<button class="kick" data-id="${esc(p.id)}" title="Retirer ${esc(p.name)}">${face(p.id)}</button>`).join("")||`<p class="vide">Les selfies apparaîtront ici.</p>`}</div></section></div>`,
-    `<span class="note">${n<3?"Il faut au moins 3 joueurs":"Un selfie raté ? Clique dessus pour le refaire"}</span><button class="btn" id="go" ${n<3?"disabled":""}>Lancer la partie</button><button class="mini" id="photos">Photos</button>`);$("#photos").onclick=()=>gererPhotos();
+    `<span class="note">${n<3?"Il faut au moins 3 joueurs":"Un selfie raté ? Clique dessus pour le refaire"}</span><button class="btn" id="go" ${n<3?"disabled":""}>Lancer la partie</button><button class="mini" id="photos">Photos${Photos.liste.length?` (${Photos.liste.length})`:""}</button>`);$("#photos").onclick=()=>gererPhotos();
     $$(".kick").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(confirm("Retirer "+nm(id)+" ? La personne pourra reprendre un selfie.")){G.players=G.players.filter(p=>p.id!==id);net.send({t:"kick",id});if(!G.players.length)dire("vide");push();lobby()}})}
   function compteur(){const e=$("#cpt");if(e){const a=attendus();e.innerHTML=a.map(id=>`<span class="pion ${id in G.ans?"ok":""}">${face(id,"xs")}</span>`).join("")}}
   function question(){
@@ -164,7 +173,7 @@ function hote(){
     if(q.type==="curseur")x=`<div class="visé">${face(q.X,"xl")}<div class="ends"><span>${esc(q.a)}</span><i></i><span>${esc(q.b)}</span></div></div>`;
     if(q.type==="texte")x=`<div class="visé">${face(q.X,"xl")}<p class="consigne">Écrivez votre réponse. ${esc(nm(q.X))} choisira sa préférée.</p></div>`;
     if(q.type==="foudre")x=`<div class="duel">${face(q.Y,"xl")}<p class="consigne"><b>${esc(nm(q.Y))}</b> doit deviner ce que <b>${esc(nm(q.X))}</b> est en train d'écrire. Les autres parient.<span class="ja" lang="ja">${esc(nm(q.X))}さんが書いている答えを${esc(nm(q.Y))}さんが当てます。他の人は予想してね。</span></p>${face(q.X,"xl")}</div>`;
-    if(q.type==="smash")x=`<div class="smash">${carteSmash()}</div><p class="consigne">Smash ou pass ? Votez, c'est anonyme.</p>`;
+    if(q.type==="smash")x=`<div class="smash">${carteSmash()}</div><p class="consigne">Smash ou pass ? Votez, on verra qui a choisi quoi.</p>`;
     if(q.type==="qui"||q.type==="choix")x=`<p class="consigne">${q.n>1?"Choisissez deux personnes":"Votez sur vos téléphones"}. C'est anonyme.</p>`;
     cadre(`${panneau()}${x}<div class="bas"><div id="cpt"></div>${montre}</div>`,regie("Voir le résultat"));compteur()}
   const carteSmash=()=>{const p=G.q.photo&&Photos.get(G.q.photo);return p?`<img src="${p.img}" alt="">`:`<span class="emo">${G.q.e||"❓"}</span>`};
@@ -190,7 +199,7 @@ function hote(){
       const {pos,nb}=ranger(tous.map(e=>e[1]));
       h=`<div class="regle"><span class="bout">${esc(q.a)}</span><div class="rail" style="--nb:${nb}">${tous.map(([id,v],i)=>`<i style="left:${v}%;--i:${i}"></i><div class="posé" style="left:${pos[i].x}%;--r:${pos[i].r};--i:${i}">${face(id,"mini-f")}</div>`).join("")}${moy!=null?`<div class="groupe" style="left:${moy}%"><b>Moyenne du groupe</b></div>`:""}${soi!=null?`<div class="soi" style="left:${soi}%">${face(q.X,"md",false)}<b>${esc(nm(q.X))} se voit ici</b></div>`:""}</div><span class="bout">${esc(q.b)}</span></div>
       ${moy==null||soi==null?`<p class="consigne grand">${moy==null?"Personne n'a osé répondre.":esc(nm(q.X))+" n'a pas osé répondre."}</p>`:""}`}
-    if(q.type==="smash"){const n=q.oui+q.non,o=q.oui>q.non;h=n?`<div class="smash"><div class="tampon-zone">${carteSmash()}${q.oui===q.non?"":`<b class="tampon ${o?"bon":""}">${o?"SMASH":"PASS"}</b>`}</div></div><div class="jauge"><i style="flex:${q.oui}">${q.oui?`SMASH ${q.oui}`:""}</i><i style="flex:${q.non}">${q.non?`PASS ${q.non}`:""}</i></div>`:`<p class="consigne grand">Personne n'a osé répondre.</p>`}
+    if(q.type==="smash"){const n=q.oui+q.non,o=q.oui>q.non;const camp=(b,t)=>{const l=G.players.filter(p=>G.ans[p.id]===b);return `<div class="camp ${b?"":"contre"}"><h2>${t}</h2><div>${l.map((p,i)=>`<span style="--i:${i}">${face(p.id,"mini-f")}</span>`).join("")||`<em>Personne</em>`}</div></div>`};h=n?`<div class="smash camps">${camp(true,"SMASH")}<div class="tampon-zone">${carteSmash()}${q.oui===q.non?"":`<b class="tampon ${o?"bon":""}">${o?"SMASH":"PASS"}</b>`}</div>${camp(false,"PASS")}</div><div class="jauge"><i style="flex:${q.oui}">${q.oui?`${q.oui} (${Math.round(q.oui/n*100)} %)`:""}</i><i style="flex:${q.non}">${q.non?`${q.non} (${Math.round(q.non/n*100)} %)`:""}</i></div>`:`<p class="consigne grand">Personne n'a osé répondre.</p>`}
     if(q.type==="texte")h=q.order.length?cartes()+`<p class="consigne grand">${q.best!=null?"Le choix de "+esc(nm(q.X))+". L'auteur peut se dénoncer.":"Pas de réponse préférée. Débattez."}</p>`:`<p class="consigne grand">Aucune réponse. Pauvre ${esc(nm(q.X))}.</p>`;
     if(q.type==="foudre"){const paris=Object.entries(G.ans).filter(([id])=>id!==q.X&&id!==q.Y),oui=paris.filter(e=>e[1]).length;
       h=duelHtml()+`<div class="verdict ${q.juste===true?"bon":"faux"}">${q.juste===true?"Trouvé !":q.juste===false?"Raté !":"Sans verdict"}</div>${paris.length?`<p class="consigne">${oui===0?"Personne ne croyait":oui+" sur "+paris.length+(oui>1?" croyaient":" croyait")} en ${esc(nm(q.Y))}.</p>`:""}`}
@@ -198,7 +207,7 @@ function hote(){
   function palmares(){cadre(`<div class="palmares"><h1>Le palmarès</h1><div class="prix p${G.players.length>8?"3":"2"}">${G.players.map((p,i)=>`<div style="--i:${i}">${face(p.id,"lg")}<p>${esc(G.titles[p.id]||"")}</p></div>`).join("")}</div></div>`,`<span class="note">Les questions déjà posées ne ressortiront pas à la prochaine partie.</span><button class="btn" id="go">Rejouer</button>`)}
   function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3000)}
   /* reprise après un rechargement de la page */
-  Photos.charger().then(()=>{if(G.phase==="q"||G.phase==="res"){const z=$(".smash");if(z&&G.q.photo)G.phase==="res"?montrer():question()}});
+  Photos.charger().then(()=>{if(G.phase==="lobby"&&$("#photos")&&Photos.liste.length)$("#photos").textContent=`Photos (${Photos.liste.length})`;if(G.phase==="q"||G.phase==="res"){const z=$(".smash");if(z&&G.q.photo)G.phase==="res"?montrer():question()}});
   if(G.phase==="intro")intro();else if(G.phase==="vs"||G.phase==="annonce"||G.phase==="q")poser();else if(G.phase==="final")final();else if(G.phase==="pick"){dire("pick");textes();chrono(20,resultat)}else if(G.phase==="judge"){dire("juge");duel();chrono(20,resultat)}
   else if(G.phase==="res"){G.sursis=G.part=false;commenter();montrer();prets()}else if(G.phase==="end"){dire("fin");palmares()}else{dire("vide");lobby()}
   awake();addEventListener("beforeunload",e=>{if(G.players.length&&!TEST)e.preventDefault()});

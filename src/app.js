@@ -26,6 +26,7 @@ class Net{
   }
   retry(){clearTimeout(this.rt);this.rt=setTimeout(()=>{if(!this.ok)this.reopen()},4000)}
   async reopen(){if(TEST)return;const old=this.ch;this.ch=null;this.ok=false;try{await this.sb.removeChannel(old)}catch(e){}this.open()}
+  fermer(){this.ok=false;this.retry=()=>{};if(this.bc)this.bc.close();else if(this.ch){const c=this.ch;this.ch=null;this.sb.removeChannel(c)}}
   raw(m){TEST?this.bc.postMessage(m):this.ch.send({type:"broadcast",event:"m",payload:m})}
   send(m,only){if(only)this.q=this.q.filter(x=>x.t!==m.t);this.q.push(m)}
 }
