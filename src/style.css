@@ -176,3 +176,4 @@ a{color:inherit}.home a{margin-top:1rem}
 .scene:not(:has(#cpt)):not(:has(.lobby)) .panneau{padding-block:.6em}.scene:not(:has(#cpt)):not(:has(.lobby)) .panneau h1{font-size:2em}.scene:not(:has(#cpt)):not(:has(.lobby)) .qja{font-size:1.3em;margin-top:.2em}
 .groupe b{display:inline-block;text-align:center}.colle .buzz:disabled{opacity:1}.verdict{font-size:2.2em}
 .scene:has(.regle){padding-block:.6em}.scene:has(.regle) .consigne.grand{font-size:1.3em}
+.groupe b{font-size:1em}.groupe .ja{display:inline;margin-left:.6em}.rail .soi{top:4.1em}
