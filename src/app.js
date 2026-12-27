@@ -7,7 +7,7 @@ const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const store=(s,k,v)=>{try{if(v===undefined)return JSON.parse(s.getItem(k));v===null?s.removeItem(k):s.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const okImg=s=>typeof s==="string"&&s.length<90000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
-const LABEL={qui:"Qui est le plus…",choix:"À toi de choisir",curseur:"Le curseur",foudre:"Question foudre",texte:"Réponse libre"};
+const LABEL={qui:"Qui est le plus…",choix:"À toi de choisir",curseur:"Le curseur",foudre:"Question foudre",texte:"Réponse libre",smash:"Smash ou pass ?"};
 /* « de Aicha » -> « d'Aicha » */
 function phrase(q,names){return q.replace(/ ([?!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/\b([dq]u?e) \{([XY])\}/gi,(m,w,k)=>/^[aeiouyàâéèêëîïôöùû]/i.test(names[k]||"")?w.slice(0,-1)+"'"+names[k]:w+" "+names[k]).replace(/\{([XY])\}/g,(m,k)=>names[k]||"?")}
 

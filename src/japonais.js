@@ -2,6 +2,21 @@
    QJ : une question (texte exact de questions.js) -> japonais. {X} et {Y} = prénoms.
    DJ : tous les autres textes (boutons, curseurs, titres). Une traduction absente ne s'affiche pas, rien ne casse. */
 const QJ = {
+"Le grille-pain":"トースター",
+"Le T-Rex gonflable":"空気で膨らむT-Rex",
+"Une raclette à 3 h du matin":"午前3時のラクレット",
+"Le chat qui te juge":"見下してくる猫",
+"Le pigeon parisien":"パリのハト",
+"Un croissant tiède":"ほかほかのクロワッサン",
+"Le bonhomme de neige":"雪だるま",
+"Un tanuki un peu louche":"ちょっと怪しいタヌキ",
+"Le prof de sport du collège":"中学の体育の先生",
+"Un fantôme timide":"恥ずかしがり屋のおばけ",
+"Le robot aspirateur":"ロボット掃除機",
+"Un ramen brûlant":"熱々のラーメン",
+"Le clown du parking":"駐車場のピエロ",
+"Une chèvre très sûre d'elle":"自信満々のヤギ",
+"Le Père Noël en vacances":"休暇中のサンタさん",
 "Qui a déjà liké une photo de 2019 en stalkant ?":"ネトスト中に2019年の写真に「いいね」しちゃったことがありそうな人は？",
 "Qui embrasse le plus mal ?":"一番キスが下手そうな人は？",
 "Qui retournerait avec son ex ce soir après trois verres ?":"3杯飲んだら今夜元カレ・元カノとヨリを戻しそうな人は？",
@@ -131,6 +146,7 @@ const DJ = {
 "Historique interdit":"閲覧禁止の履歴","Briseur de cœurs à louer":"別れさせ屋","Haleine de légende":"伝説の口臭","Bisou à 10 000 €":"1万ユーロのキス","Parfum de festival":"フェスの香り","Cupidon par SMS":"メッセージのキューピッド","Pire mariage de Vegas":"ベガス最悪の結婚","Danger pour maman":"母には会わせられない","Nounou en or":"最高のベビーシッター","Interdit de crèche":"保育園出入り禁止","Coloc de rêve":"理想のルームメイト","Coloc de l'enfer":"地獄のルームメイト","Chef empoisonneur":"毒シェフ","Complice idéal":"理想の共犯者","Survivant de l'extrême":"究極のサバイバー","Terreur des buffets":"食べ放題の恐怖","Fouineur en chef":"のぞき見隊長","Numéro d'urgence":"緊急連絡先","À cacher à maman":"親には内緒","Appât à zombies":"ゾンビのエサ","Coiffeur de confiance":"信頼の美容師","Vie de rêve":"憧れの人生","Agent matrimonial":"恋の仲人","Cerveau du casse":"強盗団の頭脳","Discours catastrophe":"スピーチ事故","Cauchemar d'ascenseur":"エレベーターの悪夢",
 "Trop sage pour être honnête":"いい子すぎて怪しい","Profil bas toute la soirée":"一晩中ひっそり","Zéro dossier, très louche":"黒歴史ゼロ、怪しい","Mystère de la soirée":"今夜のミステリー","Passe entre les gouttes":"うまく逃げ切った人","Discrétion suspecte":"静かすぎて怪しい","Casier vierge":"前科なし","Fantôme du plateau":"スタジオの幽霊",
 // rubriques et grand écran
+"Smash ou pass ?":"アリ？ナシ？","SMASH":"アリ","PASS":"ナシ","Smash ou pass ? Votez, c'est anonyme.":"アリ？ナシ？投票してね。匿名です。","Regarde la photo sur le grand écran. C'est anonyme.":"大きい画面の写真を見てね。匿名です。",
 "Qui est le plus…":"一番〇〇なのは誰？","À toi de choisir":"あなたが選ぶなら？","Le curseur":"どっち寄り？","Question foudre":"電撃クイズ","Réponse libre":"自由回答",
 "Scanne, prends ton selfie, entre sur le plateau":"スキャンして自撮りして、スタジオへ！","et tape le code":"でコードを入力","Moyenne du groupe":"みんなの平均","doit deviner":"当てる人","connaît la réponse":"答えを知っている人","a deviné":"の予想","avait écrit":"の答え","Trouvé !":"正解！","Raté !":"はずれ！","Le palmarès":"結果発表","C'est la fin !":"おしまい！",
 "Votez sur vos téléphones. C'est anonyme.":"スマホで投票してください。匿名です。","Choisissez deux personnes. C'est anonyme.":"二人選んでください。匿名です。","Lucidité totale.":"自分のことがよく分かっている。","Il y a un petit débat.":"ちょっと議論の余地あり。","On ne parle pas de la même personne.":"同じ人の話？",

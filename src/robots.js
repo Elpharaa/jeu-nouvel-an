@@ -14,6 +14,7 @@ function robots(){
       else if(S.phase==="res"){const a=[S.run,S.n].join();dit[a]=dit[a]||Date.now();if(Date.now()-dit[a]<5000)continue;v=true}
       else if(S.phase!=="q")continue;
       else if(q.type==="qui"||q.type==="choix")v=mix(ids).slice(0,q.n);
+      else if(q.type==="smash")v=Math.random()<.5;
       else if(q.type==="curseur")v=Math.random()*100|0;
       else if(q.type==="texte"){if(r.id===q.X)continue;v=pris(txt)}
       else v=r.id===q.X||r.id===q.Y?pris(txt):Math.random()<.5;

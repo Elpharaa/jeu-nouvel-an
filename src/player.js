@@ -78,6 +78,7 @@ function joueur(code){
       page(`${tete}<p class="info">${q.n>1?"Choisis deux personnes. C'est anonyme.":"Tu peux te choisir. C'est anonyme."}</p><div class="grille">${l.map(p=>`<button data-id="${esc(p[0])}" aria-pressed="false">${img(p[0])}<span>${esc(p[1])}</span></button>`).join("")}</div><div class="colle"><button class="buzz" id="v" disabled>Valider</button></div>`);
       $$(".grille button").forEach(b=>b.onclick=()=>{const i=b.dataset.id;sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i].slice(-q.n);$$(".grille button").forEach(x=>x.setAttribute("aria-pressed",sel.includes(x.dataset.id)));$("#v").disabled=sel.length!==q.n});
       $("#v").onclick=()=>envoyer(sel);return}
+    if(q.type==="smash"){page(`${tete}<p class="info">Regarde la photo sur le grand écran. C'est anonyme.</p><div class="deux"><button class="oui">SMASH</button><button class="non">PASS</button></div>`);$(".oui").onclick=()=>envoyer(true);$(".non").onclick=()=>envoyer(false);return}
     if(q.type==="curseur"){
       const m=moi.id===q.X;
       page(`${tete}<div class="tete">${img(q.X)}</div><p class="info">${m?"C'est toi ! Place-toi honnêtement.":"Place le curseur. Ton selfie s'affichera à cet endroit."}</p><div class="curs"><input type="range" min="0" max="100" value="50" id="r" aria-label="${esc(q.a+" ou "+q.b)}"><div><span>${esc(q.a)}</span><span>${esc(q.b)}</span></div></div><button class="buzz" id="v">Valider</button>`);

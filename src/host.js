@@ -45,10 +45,10 @@ function hote(){
       if(q.type==="qui"||q.type==="choix")ok=Array.isArray(v)&&v.length===q.n&&new Set(v).size===v.length&&v.every(x=>pl(x));
       if(q.type==="curseur")ok=Number.isFinite(v)&&v>=0&&v<=100;
       if(q.type==="texte"||(q.type==="foudre"&&(m.id===q.X||m.id===q.Y)))ok=typeof v==="string"&&!!v.trim();
-      else if(q.type==="foudre")ok=typeof v==="boolean";
+      else if(q.type==="foudre"||q.type==="smash")ok=typeof v==="boolean";
       if(!ok)return;
       G.ans[m.id]=typeof v==="string"?v.trim().slice(0,90):v;Son.bip();push();compteur();
-      if(attendus().every(id=>id in G.ans))setTimeout(((n,r)=>()=>{if(G.phase==="q"&&G.n===n&&G.run===r)fermer()})(G.n,G.run),700);
+      if(attendus().every(id=>id in G.ans))setTimeout(((n,r)=>()=>{if(G.phase==="q"&&G.n===n&&G.run===r)apresCable(fermer)})(G.n,G.run),700);
     }else if(G.phase==="pick"&&m.phase==="pick"&&m.id===q.X&&Number.isInteger(v)&&q.order[v]){q.best=v;resultat()}
     else if(G.phase==="judge"&&m.phase==="judge"&&m.id===q.X&&typeof v==="boolean"){q.juste=v;resultat()}
     else if(G.phase==="res"&&m.phase==="res"&&!G.oks.includes(m.id)){G.oks.push(m.id);Son.bip();push();prets()}
@@ -65,6 +65,10 @@ function hote(){
       if(pool.length<need){QUESTIONS[t].forEach(q=>vus.delete(q.q));pool=QUESTIONS[t]}
       const mine=mix(pool.filter(q=>q.f)),rest=mix(pool.filter(q=>!q.f)),k=Math.max(Math.min(Math.ceil(need*.6),mine.length),need-rest.length);
       sacs[t]=mix([...mine.slice(0,k),...rest.slice(0,need-k)])}
+    /* les photos perso passent avant les cartes de base */
+    const ph=mix(Photos.pile("smash")).sort((a,b)=>vus.has(a.id)-vus.has(b.id)).slice(0,sacs.smash.length).map(p=>({q:p.nom||"Et cette photo ?",photo:p.id,cle:p.id}));
+    sacs.smash=mix([...ph,...sacs.smash.slice(ph.length)]);
+    const h=x=>x[Math.random()*x.length|0];G.cables=[h([3,4,5,7,8]),h([10,11,12,14,15])];
     G.deck=ORDRE.map(t=>({type:t,...sacs[t].pop()}));G.vus=[...vus];
     G.run=rid();G.n=0;G.hist=[];G.vise={};G.total=ORDRE.length;Son.jingle();G.phase="intro";G.q=null;push();intro()}
   function intro(){dire("intro");app.innerHTML=scene("salut","Le Grand Jeu<br>du Nouvel An",pres.t,true);Son.applaudir(4);clearTimeout(relance);relance=setTimeout(suivante,7000)}
@@ -82,18 +86,23 @@ function hote(){
   function suivante(){
     clearTimeout(relance);clearInterval(timer);
     if(G.n>=G.deck.length||G.players.length<3)return fin();
-    const d=G.deck[G.n++];G.vus=[...(G.vus||[]),d.q];store(localStorage,"na-vus",G.vus);
-    const q={type:d.type,n:Math.min(d.n||1,G.players.length-1),a:d.a,b:d.b,t:d.t};
+    const d=G.deck[G.n++];G.vus=[...(G.vus||[]),d.cle||d.q];store(localStorage,"na-vus",G.vus);
+    const q={type:d.type,n:Math.min(d.n||1,G.players.length-1),a:d.a,b:d.b,t:d.t,photo:d.photo,e:d.e};
     if(["curseur","foudre","texte"].includes(d.type))q.X=moinsVu();
     if(d.type==="foudre")q.Y=moinsVu(q.X);
     q.text=phrase(d.q,{X:nm(q.X),Y:nm(q.Y)});q.ja=(QJ[d.q]||"").replace(/\{([XY])\}/g,(m,k)=>nm(q[k]));
     G.q=q;G.ans={};G.oks=[];G.sursis=G.part=false;
     if(d.type==="foudre"){G.phase="vs";push();versus();relance=setTimeout(poser,5200)}else{G.phase="annonce";push();annonce()}}
-  function poser(){clearTimeout(relance);G.phase="q";Son.jingle();dire(G.q.type);push();question();chrono(DUREES[G.q.type],fermer)}
+  function poser(){clearTimeout(relance);G.phase="q";Son.jingle();dire(G.q.type);push();question();chrono(DUREES[G.q.type],fermer);
+    if((G.cables||[]).includes(G.n)){const n=G.n,r=G.run;G.cables=G.cables.filter(x=>x!==n);setTimeout(()=>{if(G.phase==="q"&&G.n===n&&G.run===r)peteCable()},3500+Math.random()*4000)}}
+  /* Pétage de câble : le chrono s'arrête, tout reprend après */
+  let folie=null;const attente=[];
+  function apresCable(f){folie?attente.push(f):f()}
+  function peteCable(){if(folie)return;const l=Photos.pile("cable"),p=l.length?l:G.players.map(x=>({img:x.photo}));if(!p.length)return;folie=cable(p[Math.random()*p.length|0].img,()=>{folie=null;attente.splice(0).forEach(f=>f())})}
   function versus(){
     const q=G.q;app.innerHTML=vsHtml(pl(q.Y).photo,nm(q.Y),pl(q.X).photo,nm(q.X));sonDuel()}
   function chrono(s,cb){clearInterval(timer);left=s;const total=s;const draw=()=>{const e=$("#tps");if(e){e.textContent=left;e.parentNode.style.setProperty("--p",left/total);e.parentNode.classList.toggle("vite",left<=5)}};draw();
-    timer=setInterval(()=>{if(paused)return;left--;draw();if(left<=5&&left>0)Son.tic();if(left===10&&total>20&&G.phase==="q")dire("vite");if(left<=0){clearInterval(timer);cb()}},1000)}
+    timer=setInterval(()=>{if(paused||folie)return;left--;draw();if(left<=5&&left>0)Son.tic();if(left===10&&total>20&&G.phase==="q")dire("vite");if(left<=0){clearInterval(timer);cb()}},1000)}
   function fermer(){
     clearInterval(timer);const q=G.q;
     if(q.type==="texte"){q.order=mix(Object.keys(G.ans));if(q.order.length>1&&pl(q.X)){G.phase="pick";dire("pick");push();textes();chrono(DUREES.choisir,resultat);return}}
@@ -107,6 +116,7 @@ function hote(){
       const max=q.rank[0]?.[1];q.win=q.rank.filter(r=>r[1]===max).map(r=>r[0]);
       if(max)q.rank.forEach(([id,k])=>G.hist.push({id,t:q.t,k,first:k===max,n:G.n}));
       Son.roul(1.5);setTimeout(()=>Son.ding(),1600)}
+    else if(q.type==="smash"){const v=Object.values(G.ans);q.oui=v.filter(Boolean).length;q.non=v.length-q.oui;Son.roul(1);setTimeout(()=>{if(q.oui>q.non){Son.ding();Son.applaudir(2)}else{Son.non();Son.oh()}},1100)}
     else if(q.type==="foudre"){if(q.juste===true){Son.ding();Son.applaudir(2)}else{Son.non();Son.oh()}}
     else Son.ding();
     commenter();push();montrer();prets()}
@@ -115,6 +125,7 @@ function hote(){
     if(q.rank){if(!q.win.length)return dire("rien");const g={G:nm(q.win[0])},v=q.rank[0][1],nb=Object.keys(G.ans).length;pres={h:"suspense",t:"Et la réponse est…"};
       return setTimeout(((n,r)=>()=>{if(G.phase==="res"&&G.n===n&&G.run===r)Son.applaudir(1.8);dire(q.win.length>1?"egalite":nb>2&&v>=nb?"unanime":"gagne",g)})(G.n,G.run),1700)}
     if(q.type==="curseur"){const o=Object.entries(G.ans).filter(e=>e[0]!==q.X).map(e=>e[1]),s=G.ans[q.X];if(s==null||!o.length)return dire("absent");const e=Math.abs(o.reduce((a,b)=>a+b,0)/o.length-s);return dire(e<12?"lucide":"ecart")}
+    if(q.type==="smash")return dire(q.oui>q.non?"smashOui":q.oui===q.non?"egalite":"smashNon");
     if(q.type==="texte")return dire("texteFin");
     dire(q.juste===true?"bon":q.juste===false?"rate":"absent")}
   function fin(){
@@ -135,9 +146,9 @@ function hote(){
     if($("#passer"))$("#passer").onclick=()=>{paused=false;clearInterval(timer);suivante()};
     if($("#stop"))$("#stop").onclick=()=>{if(confirm("Arrêter la partie et passer au palmarès ?")){paused=false;fin()}}}
   const regie=go=>{paused=false;return `<button class="mini" id="stop">Arrêter</button>${G.phase==="res"?`<span id="prets"></span><button class="mini" id="go">${go}</button>`:`<button class="mini" id="pause">Pause</button><button class="mini" id="passer">Passer</button><button class="mini" id="go">${go}</button>`}`};
-  function avancer(){Son.init();paused=false;
+  function avancer(){Son.init();if(folie)return folie.fin();paused=false;
     if(G.phase==="lobby")lancer();else if(G.phase==="intro")suivante();else if(G.phase==="vs"||G.phase==="annonce")poser();else if(G.phase==="final")remise();else if(G.phase==="q")fermer();else if(G.phase==="pick"||G.phase==="judge")resultat();else if(G.phase==="res")suivante();else if(G.phase==="end"){G.phase="lobby";G.q=null;dire("vide");push();lobby()}}
-  document.addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter"||e.code==="ArrowRight")&&!e.repeat&&e.target.tagName!=="BUTTON"){e.preventDefault();avancer()}});
+  document.addEventListener("keydown",e=>{if($("dialog[open]"))return;if(e.key.toLowerCase()==="c"&&G.phase==="q"&&!e.ctrlKey&&!e.metaKey)return peteCable();if((e.code==="Space"||e.code==="Enter"||e.code==="ArrowRight")&&!e.repeat&&e.target.tagName!=="BUTTON"){e.preventDefault();avancer()}});
   const montre=`<div class="chrono"><span id="tps"></span></div>`;
   const panneau=()=>`<section class="panneau"><div class="type">${LABEL[G.q.type]}</div><h1 class="${G.q.text.length>62?"long":""}">${esc(G.q.text)}</h1>${G.q.ja?`<p class="qja" lang="ja">${esc(G.q.ja)}</p>`:""}</section>`;
 
@@ -145,7 +156,7 @@ function hote(){
     const qr=qrcode(0,"M");qr.addData(url());qr.make();const n=G.players.length;
     cadre(`<div class="lobby"><section class="panneau inscr"><h1>Scanne, prends ton selfie, entre sur le plateau</h1><div class="qr">${qr.createSvgTag({cellSize:4,margin:2,scalable:true})}</div><p>Pas de scan ? Va sur <b>${esc(location.host+location.pathname.replace(/index\.html$/,""))}</b><br>et tape le code</p><strong class="code">${G.code}</strong></section>
     <section class="gradins"><h2>${n?n+(n>1?" joueurs":" joueur"):"Le plateau est vide"}</h2><div class="faces n${n>12?"3":n>6?"2":"1"}">${G.players.map(p=>`<button class="kick" data-id="${esc(p.id)}" title="Retirer ${esc(p.name)}">${face(p.id)}</button>`).join("")||`<p class="vide">Les selfies apparaîtront ici.</p>`}</div></section></div>`,
-    `<span class="note">${n<3?"Il faut au moins 3 joueurs":"Un selfie raté ? Clique dessus pour le refaire"}</span><button class="btn" id="go" ${n<3?"disabled":""}>Lancer la partie</button>`);
+    `<span class="note">${n<3?"Il faut au moins 3 joueurs":"Un selfie raté ? Clique dessus pour le refaire"}</span><button class="btn" id="go" ${n<3?"disabled":""}>Lancer la partie</button><button class="mini" id="photos">Photos</button>`);$("#photos").onclick=()=>gererPhotos();
     $$(".kick").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(confirm("Retirer "+nm(id)+" ? La personne pourra reprendre un selfie.")){G.players=G.players.filter(p=>p.id!==id);net.send({t:"kick",id});if(!G.players.length)dire("vide");push();lobby()}})}
   function compteur(){const e=$("#cpt");if(e){const a=attendus();e.innerHTML=a.map(id=>`<span class="pion ${id in G.ans?"ok":""}">${face(id,"xs")}</span>`).join("")}}
   function question(){
@@ -153,8 +164,10 @@ function hote(){
     if(q.type==="curseur")x=`<div class="visé">${face(q.X,"xl")}<div class="ends"><span>${esc(q.a)}</span><i></i><span>${esc(q.b)}</span></div></div>`;
     if(q.type==="texte")x=`<div class="visé">${face(q.X,"xl")}<p class="consigne">Écrivez votre réponse. ${esc(nm(q.X))} choisira sa préférée.</p></div>`;
     if(q.type==="foudre")x=`<div class="duel">${face(q.Y,"xl")}<p class="consigne"><b>${esc(nm(q.Y))}</b> doit deviner ce que <b>${esc(nm(q.X))}</b> est en train d'écrire. Les autres parient.<span class="ja" lang="ja">${esc(nm(q.X))}さんが書いている答えを${esc(nm(q.Y))}さんが当てます。他の人は予想してね。</span></p>${face(q.X,"xl")}</div>`;
+    if(q.type==="smash")x=`<div class="smash">${carteSmash()}</div><p class="consigne">Smash ou pass ? Votez, c'est anonyme.</p>`;
     if(q.type==="qui"||q.type==="choix")x=`<p class="consigne">${q.n>1?"Choisissez deux personnes":"Votez sur vos téléphones"}. C'est anonyme.</p>`;
     cadre(`${panneau()}${x}<div class="bas"><div id="cpt"></div>${montre}</div>`,regie("Voir le résultat"));compteur()}
+  const carteSmash=()=>{const p=G.q.photo&&Photos.get(G.q.photo);return p?`<img src="${p.img}" alt="">`:`<span class="emo">${G.q.e||"❓"}</span>`};
   const cartes=()=>`<div class="cartes c${G.q.order.length>8?"3":G.q.order.length>4?"2":"1"}">${G.q.order.map((id,i)=>`<div class="carte ${G.phase==="res"?(i===G.q.best?"best":G.q.best!=null?"perdu":""):""}" style="--i:${i}">${esc(G.ans[id])}</div>`).join("")}</div>`;
   function textes(){cadre(`${panneau()}${cartes()}<div class="bas"><p class="consigne">${esc(nm(G.q.X))} choisit sa réponse préférée</p>${montre}</div>`,regie("Passer le choix"))}
   function duelHtml(){const q=G.q,r=id=>id in G.ans?esc(G.ans[id]):"Rien écrit";return `<div class="duel rep"><div>${face(q.Y,"xl")}<small>a deviné</small><div class="carte">${r(q.Y)}</div></div><div>${face(q.X,"xl")}<small>avait écrit</small><div class="carte">${r(q.X)}</div></div></div>`}
@@ -177,6 +190,7 @@ function hote(){
       const {pos,nb}=ranger(tous.map(e=>e[1]));
       h=`<div class="regle"><span class="bout">${esc(q.a)}</span><div class="rail" style="--nb:${nb}">${tous.map(([id,v],i)=>`<i style="left:${v}%;--i:${i}"></i><div class="posé" style="left:${pos[i].x}%;--r:${pos[i].r};--i:${i}">${face(id,"mini-f")}</div>`).join("")}${moy!=null?`<div class="groupe" style="left:${moy}%"><b>Moyenne du groupe</b></div>`:""}${soi!=null?`<div class="soi" style="left:${soi}%">${face(q.X,"md",false)}<b>${esc(nm(q.X))} se voit ici</b></div>`:""}</div><span class="bout">${esc(q.b)}</span></div>
       ${moy==null||soi==null?`<p class="consigne grand">${moy==null?"Personne n'a osé répondre.":esc(nm(q.X))+" n'a pas osé répondre."}</p>`:""}`}
+    if(q.type==="smash"){const n=q.oui+q.non,o=q.oui>q.non;h=n?`<div class="smash"><div class="tampon-zone">${carteSmash()}${q.oui===q.non?"":`<b class="tampon ${o?"bon":""}">${o?"SMASH":"PASS"}</b>`}</div></div><div class="jauge"><i style="flex:${q.oui}">${q.oui?`SMASH ${q.oui}`:""}</i><i style="flex:${q.non}">${q.non?`PASS ${q.non}`:""}</i></div>`:`<p class="consigne grand">Personne n'a osé répondre.</p>`}
     if(q.type==="texte")h=q.order.length?cartes()+`<p class="consigne grand">${q.best!=null?"Le choix de "+esc(nm(q.X))+". L'auteur peut se dénoncer.":"Pas de réponse préférée. Débattez."}</p>`:`<p class="consigne grand">Aucune réponse. Pauvre ${esc(nm(q.X))}.</p>`;
     if(q.type==="foudre"){const paris=Object.entries(G.ans).filter(([id])=>id!==q.X&&id!==q.Y),oui=paris.filter(e=>e[1]).length;
       h=duelHtml()+`<div class="verdict ${q.juste===true?"bon":"faux"}">${q.juste===true?"Trouvé !":q.juste===false?"Raté !":"Sans verdict"}</div>${paris.length?`<p class="consigne">${oui===0?"Personne ne croyait":oui+" sur "+paris.length+(oui>1?" croyaient":" croyait")} en ${esc(nm(q.Y))}.</p>`:""}`}
@@ -184,6 +198,7 @@ function hote(){
   function palmares(){cadre(`<div class="palmares"><h1>Le palmarès</h1><div class="prix p${G.players.length>8?"3":"2"}">${G.players.map((p,i)=>`<div style="--i:${i}">${face(p.id,"lg")}<p>${esc(G.titles[p.id]||"")}</p></div>`).join("")}</div></div>`,`<span class="note">Les questions déjà posées ne ressortiront pas à la prochaine partie.</span><button class="btn" id="go">Rejouer</button>`)}
   function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3000)}
   /* reprise après un rechargement de la page */
+  Photos.charger().then(()=>{if(G.phase==="q"||G.phase==="res"){const z=$(".smash");if(z&&G.q.photo)G.phase==="res"?montrer():question()}});
   if(G.phase==="intro")intro();else if(G.phase==="vs"||G.phase==="annonce"||G.phase==="q")poser();else if(G.phase==="final")final();else if(G.phase==="pick"){dire("pick");textes();chrono(20,resultat)}else if(G.phase==="judge"){dire("juge");duel();chrono(20,resultat)}
   else if(G.phase==="res"){G.sursis=G.part=false;commenter();montrer();prets()}else if(G.phase==="end"){dire("fin");palmares()}else{dire("vide");lobby()}
   awake();addEventListener("beforeunload",e=>{if(G.players.length&&!TEST)e.preventDefault()});
