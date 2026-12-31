@@ -1,5 +1,5 @@
 /* ===== PHOTOS PRIVÉES : gardées dans le navigateur de ce PC, jamais envoyées ni publiées =====
-   pile « smash » = Smash ou Pass, pile « cable » = pétage de câble du présentateur */
+   pile « cable » = pétage de câble du présentateur */
 const Photos={liste:[],
   db(){return this._d=this._d||new Promise((ok,no)=>{const r=indexedDB.open("jeu-nouvel-an",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
   async op(mode,f){const d=await this.db();return new Promise((ok,no)=>{const t=d.transaction("photos",mode),r=f(t.objectStore("photos"));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})},
@@ -12,7 +12,7 @@ const lirePhoto=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectU
 async function panneauPhotos(d,envoi){
   await Photos.charger();
   const bloc=(k,t,s)=>`<section><h3>${t} (${Photos.pile(k).length})</h3><p>${s}</p><label class="btn">Ajouter des photos<input type="file" accept="image/*" multiple data-pile="${k}" hidden></label><div class="vign">${Photos.pile(k).map(p=>`<figure><img src="${p.img}" alt="">${k==="smash"?`<input value="${esc(p.nom)}" data-nom="${p.id}" maxlength="40" placeholder="Nom affiché" aria-label="Nom affiché">`:""}<button class="mini" data-x="${p.id}">Retirer</button></figure>`).join("")}</div></section>`;
-  const dessine=msg=>{d.innerHTML=`<p>Tes photos restent dans ce navigateur, sur cet appareil. Elles ne sont jamais publiées sur le site. Demande leur accord aux personnes que tu mets.</p>${msg?`<p class="alerte">${esc(msg)}</p>`:""}${bloc("smash","Smash ou Pass","Le nom sous la photo s'affiche en grand pendant le vote.")}${bloc("cable","Pétage de câble","Le présentateur coupe tout et en montre une au hasard.")}${envoi&&Photos.liste.length?`<section><h3>Envoyer au PC de la soirée</h3><p>Ouvre le plateau sur le PC, tape ici son code, puis accepte sur le PC.</p><form class="envoi"><input maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" aria-label="Code du plateau"><button class="btn">Envoyer ${Photos.liste.length} photo${Photos.liste.length>1?"s":""}</button></form><p class="etat" role="status"></p></section>`:""}`;
+  const dessine=msg=>{d.innerHTML=`<p>Tes photos restent dans ce navigateur, sur cet appareil. Elles ne sont jamais publiées sur le site. Demande leur accord aux personnes que tu mets.</p>${msg?`<p class="alerte">${esc(msg)}</p>`:""}${bloc("cable","Pétage de câble","Le présentateur coupe tout et en montre une au hasard.")}${envoi&&Photos.pile("cable").length?`<section><h3>Envoyer au PC de la soirée</h3><p>Ouvre le plateau sur le PC, tape ici son code, puis accepte sur le PC.</p><form class="envoi"><input maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" aria-label="Code du plateau"><button class="btn">Envoyer ${Photos.pile("cable").length} photo${Photos.pile("cable").length>1?"s":""}</button></form><p class="etat" role="status"></p></section>`:""}`;
     $$("[data-pile]",d).forEach(i=>i.onchange=async()=>{let rate=0;for(const f of i.files){try{await Photos.garder({id:rid(),pile:i.dataset.pile,img:await lirePhoto(f),nom:f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,40)})}catch(e){rate++}}dessine(rate?rate+" photo(s) illisible(s). Enregistre-les en JPG ou PNG puis réessaie.":"")});
     $$("[data-nom]",d).forEach(i=>i.onchange=()=>Photos.garder({...Photos.get(i.dataset.nom),nom:i.value.trim()}));
     $$("[data-x]",d).forEach(b=>b.onclick=async()=>{await Photos.jeter(b.dataset.x);dessine()});
@@ -27,7 +27,7 @@ async function envoyerPhotos(code,etat,bouton){
   const att=(f,s)=>new Promise(r=>{const t=Date.now(),k=setInterval(()=>{if(f()||Date.now()-t>s*1000){clearInterval(k);r(!!f())}},150)});
   const fin=t=>{etat.textContent=t;bouton.disabled=false;net.fermer()};
   if(!await att(()=>vu,12))return fin("Aucun plateau trouvé avec ce code. Vérifie qu'il est ouvert sur le PC.");
-  const l=[...Photos.liste];let n=0;
+  const l=Photos.pile("cable");let n=0;
   for(const p of l){const img=await alleger(p.img);let ok=false;
     for(let e=0;e<4&&!ok&&!refus;e++){etat.textContent=n?`Photo ${n+1} sur ${l.length}…`:"Accepte sur le PC…";net.send({t:"perso",id:"envoi-"+lot,lot,pid:p.id,pile:p.pile,nom:p.nom,img,nb:l.length});ok=await att(()=>recus.has(p.id)||refus,n?7:25)&&!refus}
     if(refus)return fin("Envoi refusé sur le PC.");if(!ok)return fin(`Connexion coupée : ${n} photo(s) sur ${l.length} envoyée(s). Réessaie, il n'y aura pas de doublon.`);n++}

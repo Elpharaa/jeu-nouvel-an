@@ -137,25 +137,7 @@ const QUESTIONS = {
     {q:"L'objet le plus gênant dans la chambre de {X} ?"},
     {q:"L'avis Google laissé sur {X} en tant que coloc ?"},
   ],
-  // Smash ou Pass : cartes de base, utilisées quand il n'y a pas assez de photos. e = dessin affiché
-  smash: [
-    {q:"Le grille-pain", e:"🍞"},
-    {q:"Le T-Rex gonflable", e:"🦖"},
-    {q:"Une raclette à 3 h du matin", e:"🧀"},
-    {q:"Le chat qui te juge", e:"🐈"},
-    {q:"Le pigeon parisien", e:"🐦"},
-    {q:"Un croissant tiède", e:"🥐"},
-    {q:"Le bonhomme de neige", e:"⛄"},
-    {q:"Un tanuki un peu louche", e:"🦝"},
-    {q:"Le prof de sport du collège", e:"🏃"},
-    {q:"Un fantôme timide", e:"👻"},
-    {q:"Le robot aspirateur", e:"🤖"},
-    {q:"Un ramen brûlant", e:"🍜"},
-    {q:"Le clown du parking", e:"🤡"},
-    {q:"Une chèvre très sûre d'elle", e:"🐐"},
-    {q:"Le Père Noël en vacances", e:"🎅"},
-  ],
 };
-/* Ordre d'une partie de 18 questions (environ 18 minutes) */
-const ORDRE = ["qui","choix","curseur","smash","qui","texte","foudre","choix","smash","qui","curseur","choix","foudre","smash","qui","texte","choix","qui"];
+/* Ordre d'une partie de 15 questions (environ 15 minutes) */
+const ORDRE = ["qui","choix","curseur","qui","texte","foudre","choix","qui","curseur","choix","foudre","qui","texte","choix","qui"];
 const DUREES = {smash:15, qui:30, choix:35, curseur:30, foudre:45, texte:60, choisir:40, juger:25};

@@ -8,4 +8,4 @@ Jeu de soirée : le PC affiche les questions, chacun répond sur son téléphone
 - Tout voir sans jouer : `?coulisses`
 - `src/plateau.js` : le présentateur, le public et la scène (têtes dans `presentateur/tetes/`)
 - `src/japonais.js` : les traductions japonaises
-- `src/photos.js` : Smash ou Pass et pétage de câble. Les photos ajoutées restent dans le navigateur du PC, jamais dans ce dépôt.
+- `src/photos.js` : pétage de câble. Les photos ajoutées restent dans le navigateur du PC, jamais dans ce dépôt.

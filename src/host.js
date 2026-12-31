@@ -42,11 +42,11 @@ function hote(){
   /* Photos envoyées depuis un téléphone : seulement en salle d'attente, et si le PC accepte */
   const lots={};
   async function recevoirPerso(m){
-    if(typeof m.lot!=="string"||typeof m.pid!=="string"||!/^[0-9a-f]{16}$/.test(m.lot+"")||!/^[0-9a-f]{16}$/.test(m.pid)||!["smash","cable"].includes(m.pile)||typeof m.img!=="string"||m.img.length>200000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.img))return;
+    if(typeof m.lot!=="string"||typeof m.pid!=="string"||!/^[0-9a-f]{16}$/.test(m.lot+"")||!/^[0-9a-f]{16}$/.test(m.pid)||!m.pile==="cable"||typeof m.img!=="string"||m.img.length>200000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.img))return;
     if(!(m.lot in lots)){if(G.phase!=="lobby")return net.send({t:"refus",lot:m.lot});lots[m.lot]=confirm(`Un téléphone veut ajouter ${+m.nb||1} photo(s) au jeu. Accepter ?`)}
     if(!lots[m.lot])return net.send({t:"refus",lot:m.lot});
     if(Photos.liste.length<200)await Photos.garder({id:m.pid,pile:m.pile,img:m.img,nom:String(m.nom||"").slice(0,40)});
-    net.send({t:"recu",lot:m.lot,pid:m.pid});if(G.phase==="lobby"&&$("#photos"))$("#photos").textContent=`Photos (${Photos.liste.length})`}
+    net.send({t:"recu",lot:m.lot,pid:m.pid});if(G.phase==="lobby"&&$("#photos"))$("#photos").textContent=`Photos (${Photos.pile("cable").length})`}
   function recevoir(m){
     const q=G.q,v=m.v;
     if(G.phase==="q"&&m.phase==="q"&&!(m.id in G.ans)&&attendus().includes(m.id)){
@@ -74,10 +74,7 @@ function hote(){
       if(pool.length<need){QUESTIONS[t].forEach(q=>vus.delete(q.q));pool=QUESTIONS[t]}
       const mine=mix(pool.filter(q=>q.f)),rest=mix(pool.filter(q=>!q.f)),k=Math.max(Math.min(Math.ceil(need*.6),mine.length),need-rest.length);
       sacs[t]=mix([...mine.slice(0,k),...rest.slice(0,need-k)])}
-    /* les photos perso passent avant les cartes de base */
-    const ph=mix(Photos.pile("smash")).sort((a,b)=>vus.has(a.id)-vus.has(b.id)).slice(0,sacs.smash.length).map(p=>({q:p.nom||"Et cette photo ?",photo:p.id,cle:p.id}));
-    sacs.smash=mix([...ph,...sacs.smash.slice(ph.length)]);
-    const h=x=>x[Math.random()*x.length|0];G.cables=[h([3,4,5,7,8]),h([10,11,12,14,15])];
+    const h=x=>x[Math.random()*x.length|0];G.cables=[h([3,4,5,7]),h([9,10,12,13])];
     G.deck=ORDRE.map(t=>({type:t,...sacs[t].pop()}));G.vus=[...vus];
     G.run=rid();G.n=0;G.hist=[];G.vise={};G.total=ORDRE.length;Son.jingle();G.phase="intro";G.q=null;push();intro()}
   function intro(){dire("intro");app.innerHTML=scene("salut","Le Grand Jeu<br>du Nouvel An",pres.t,true);Son.applaudir(4);clearTimeout(relance);relance=setTimeout(suivante,7000)}
@@ -165,7 +162,7 @@ function hote(){
     const qr=qrcode(0,"M");qr.addData(url());qr.make();const n=G.players.length;
     cadre(`<div class="lobby"><section class="panneau inscr"><h1>Scanne, prends ton selfie, entre sur le plateau</h1><div class="qr">${qr.createSvgTag({cellSize:4,margin:2,scalable:true})}</div><p>Pas de scan ? Va sur <b>${esc(location.host+location.pathname.replace(/index\.html$/,""))}</b><br>et tape le code</p><strong class="code">${G.code}</strong></section>
     <section class="gradins"><h2>${n?n+(n>1?" joueurs":" joueur"):"Le plateau est vide"}</h2><div class="faces n${n>12?"3":n>6?"2":"1"}">${G.players.map(p=>`<button class="kick" data-id="${esc(p.id)}" title="Retirer ${esc(p.name)}">${face(p.id)}</button>`).join("")||`<p class="vide">Les selfies apparaîtront ici.</p>`}</div></section></div>`,
-    `<span class="note">${n<3?"Il faut au moins 3 joueurs":"Un selfie raté ? Clique dessus pour le refaire"}</span><button class="btn" id="go" ${n<3?"disabled":""}>Lancer la partie</button><button class="mini" id="photos">Photos${Photos.liste.length?` (${Photos.liste.length})`:""}</button>`);$("#photos").onclick=()=>gererPhotos();
+    `<span class="note">${n<3?"Il faut au moins 3 joueurs":"Un selfie raté ? Clique dessus pour le refaire"}</span><button class="btn" id="go" ${n<3?"disabled":""}>Lancer la partie</button><button class="mini" id="photos">Photos${Photos.pile("cable").length?` (${Photos.pile("cable").length})`:""}</button>`);$("#photos").onclick=()=>gererPhotos();
     $$(".kick").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(confirm("Retirer "+nm(id)+" ? La personne pourra reprendre un selfie.")){G.players=G.players.filter(p=>p.id!==id);net.send({t:"kick",id});if(!G.players.length)dire("vide");push();lobby()}})}
   function compteur(){const e=$("#cpt");if(e){const a=attendus();e.innerHTML=a.map(id=>`<span class="pion ${id in G.ans?"ok":""}">${face(id,"xs")}</span>`).join("")}}
   function question(){
@@ -207,7 +204,7 @@ function hote(){
   function palmares(){cadre(`<div class="palmares"><h1>Le palmarès</h1><div class="prix p${G.players.length>8?"3":"2"}">${G.players.map((p,i)=>`<div style="--i:${i}">${face(p.id,"lg")}<p>${esc(G.titles[p.id]||"")}</p></div>`).join("")}</div></div>`,`<span class="note">Les questions déjà posées ne ressortiront pas à la prochaine partie.</span><button class="btn" id="go">Rejouer</button>`)}
   function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3000)}
   /* reprise après un rechargement de la page */
-  Photos.charger().then(()=>{if(G.phase==="lobby"&&$("#photos")&&Photos.liste.length)$("#photos").textContent=`Photos (${Photos.liste.length})`;if(G.phase==="q"||G.phase==="res"){const z=$(".smash");if(z&&G.q.photo)G.phase==="res"?montrer():question()}});
+  Photos.charger().then(()=>{if(G.phase==="lobby"&&$("#photos")&&Photos.pile("cable").length)$("#photos").textContent=`Photos (${Photos.pile("cable").length})`;if(G.phase==="q"||G.phase==="res"){const z=$(".smash");if(z&&G.q.photo)G.phase==="res"?montrer():question()}});
   if(G.phase==="intro")intro();else if(G.phase==="vs"||G.phase==="annonce"||G.phase==="q")poser();else if(G.phase==="final")final();else if(G.phase==="pick"){dire("pick");textes();chrono(20,resultat)}else if(G.phase==="judge"){dire("juge");duel();chrono(20,resultat)}
   else if(G.phase==="res"){G.sursis=G.part=false;commenter();montrer();prets()}else if(G.phase==="end"){dire("fin");palmares()}else{dire("vide");lobby()}
   awake();addEventListener("beforeunload",e=>{if(G.players.length&&!TEST)e.preventDefault()});
